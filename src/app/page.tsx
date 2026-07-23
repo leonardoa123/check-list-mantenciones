@@ -130,33 +130,33 @@ export default function App() {
   
   // Project Info
   const [projectData, setProjectData] = useState({
-    otNumber: 'OT-2026-001',
-    proyecto: 'Planta Industrial Central',
-    location: 'Subestación Principal - Sala Eléctrica 2',
-    client: 'Minera / Industria S.A.',
+    otNumber: '',
+    proyecto: '',
+    location: '',
+    client: '',
     date: new Date().toISOString().split('T')[0],
-    technician: 'Ing. Carlos Mendoza',
-    supervisor: 'Ing. Roberto Silva',
-    boardTag: 'TDF-MAIN-01',
-    boardType: 'Fuerza y Distribución',
-    voltage: '380 V',
-    currentRating: '630 A',
-    brandModel: 'Schneider Electric / PrismaSeT',
-    ipRating: 'IP-54',
+    technician: '',
+    supervisor: '',
+    boardTag: '',
+    boardType: '',
+    voltage: '',
+    currentRating: '',
+    brandModel: '',
+    ipRating: '',
     overallStatus: 'OPERATIVO'
   });
 
   // Electrical Measurements
   const [measurements, setMeasurements] = useState({
-    vL1L2: '382', vL2L3: '381', vL3L1: '383',
-    vL1N: '221', vL2N: '220', vL3N: '221',
-    vNPE: '1.2',
-    iL1: '145', iL2: '150', iL3: '142', iN: '12',
-    tempMax: '34.5',
-    ambientTemp: '22.0'
+    vL1L2: '', vL2L3: '', vL3L1: '',
+    vL1N: '', vL2N: '', vL3N: '',
+    vNPE: '',
+    iL1: '', iL2: '', iL3: '', iN: '',
+    tempMax: '',
+    ambientTemp: ''
   });
 
-  const [logo, setLogo] = useState<string | null>(null);
+  const [logo, setLogo] = useState<string | null>('/logo-empresa.png');
   const [checklist, setChecklist] = useState<ChecklistItem[]>(initialChecklist);
   const [aiConclusions, setAiConclusions] = useState<{ diagnosis: string; risks: string; recommendations: string }>({ diagnosis: '', risks: '', recommendations: '' });
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
@@ -167,12 +167,16 @@ export default function App() {
   const [searchTerm, setSearchTerm] = useState('');
 
   const printRef = useRef(null);
+  const [html2pdfReady, setHtml2pdfReady] = useState(false);
 
   useEffect(() => {
     const script = document.createElement('script');
     script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
     script.async = true;
+    script.onload = () => setHtml2pdfReady(true);
+    script.onerror = () => console.error('Error cargando html2pdf');
     document.body.appendChild(script);
+    return () => { document.body.removeChild(script); };
   }, []);
 
   useEffect(() => {
@@ -307,8 +311,10 @@ export default function App() {
   };
 
   const handleExportPDF = () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if (!(window as any).html2pdf) return;
+    if (!html2pdfReady) {
+      alert('El generador PDF aún se está cargando. Intente nuevamente en unos segundos.');
+      return;
+    }
     setIsGeneratingPDF(true);
     
     const element = printRef.current;
@@ -317,7 +323,7 @@ export default function App() {
       filename:     `Informe_MP_87Puntos_${projectData.boardTag}_${projectData.date}.pdf`,
       image:        { type: 'jpeg', quality: 0.98 },
       html2canvas:  { scale: 2, useCORS: true, logging: false },
-      jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      jsPDF:        { unit: 'mm', format: 'letter', orientation: 'portrait' },
       pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
     };
 
@@ -387,7 +393,7 @@ export default function App() {
             className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 rounded-lg text-xs md:text-sm font-medium shadow-md transition-all active:scale-95"
           >
             <FileText className="w-4 h-4" />
-            <span>Vista PDF A4</span>
+            <span>Vista PDF Carta</span>
           </button>
         </div>
       </header>
@@ -707,17 +713,10 @@ export default function App() {
         {/* SECCIÓN 4: CONCLUSIONES Y ASISTENTE IA */}
         {}
         <section className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-5">
-          <div className="flex justify-between items-center mb-4 border-b border-slate-200 dark:border-slate-700 pb-3">
+          <div className="mb-4 border-b border-slate-200 dark:border-slate-700 pb-3">
             <h2 className="font-bold text-base md:text-lg flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
               <Wand2 className="w-5 h-5" /> 4. Diagnóstico Técnico y Recomendaciones
             </h2>
-            <button 
-              onClick={generateAIReport} 
-              className="flex items-center gap-1.5 text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg shadow transition-colors font-medium"
-            >
-              <Zap className="w-3.5 h-3.5 text-yellow-300" />
-              <span>Diagnóstico Automático (87 Ítems)</span>
-            </button>
           </div>
 
           <div className="space-y-4 text-sm">
@@ -754,14 +753,14 @@ export default function App() {
         </section>
       </main>
 
-      {/* MODAL PREVIEW Y GENERADOR DE PDF A4 */}
+      {/* MODAL PREVIEW Y GENERADOR DE PDF CARTA */}
       {}
       {showPreview && (
         <div className="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm flex flex-col p-2 md:p-6 overflow-y-auto items-center">
           <div className="w-full max-w-4xl bg-slate-800 text-white rounded-t-xl p-4 flex justify-between items-center sticky top-0 shadow-xl border-b border-slate-700 z-10">
             <div className="flex items-center gap-2">
               <FileText className="w-5 h-5 text-blue-400" />
-              <h3 className="font-bold text-sm md:text-base">Vista de Impresión / Documento Oficial PDF (87 Puntos A4)</h3>
+              <h3 className="font-bold text-sm md:text-base">Vista de Impresión / Documento Oficial PDF (87 Puntos Carta)</h3>
             </div>
             <div className="flex gap-2">
               <button onClick={() => setShowPreview(false)} className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-xs font-semibold transition-colors">
@@ -769,18 +768,18 @@ export default function App() {
               </button>
               <button 
                 onClick={handleExportPDF} 
-                disabled={isGeneratingPDF} 
+                disabled={isGeneratingPDF || !html2pdfReady} 
                 className="flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold shadow-md disabled:opacity-50 transition-colors"
               >
                 <Download className="w-4 h-4" />
-                <span>{isGeneratingPDF ? 'Procesando PDF...' : 'Descargar PDF (87 Puntos)'}</span>
+                <span>{!html2pdfReady ? 'Cargando generador PDF...' : isGeneratingPDF ? 'Procesando PDF...' : 'Descargar PDF (87 Puntos)'}</span>
               </button>
             </div>
           </div>
           
           <div className="bg-slate-300 w-full max-w-4xl p-4 md:p-8 overflow-x-auto rounded-b-xl">
-            {/* HOJA IMPRESA EN FORMATO A4 OFICIAL */}
-            <div ref={printRef} className="bg-white p-8 text-slate-900 shadow-2xl mx-auto w-full text-xs" style={{ minHeight: '297mm', width: '210mm', fontFamily: 'Inter, system-ui, Arial, sans-serif' }}>
+            {/* HOJA IMPRESA EN FORMATO CARTA OFICIAL */}
+            <div ref={printRef} className="bg-white p-8 text-slate-900 shadow-2xl mx-auto w-full text-xs" style={{ minHeight: '279mm', width: '216mm', fontFamily: 'Inter, system-ui, Arial, sans-serif' }}>
               
               {/* Encabezado del Reporte */}
               <div className="flex justify-between items-center border-b-4 border-slate-900 pb-4 mb-6">
