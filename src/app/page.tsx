@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
   Camera, FileText, CheckCircle, AlertTriangle, XCircle, 
-  Download, Zap, Wand2, Moon, Sun, User, MapPin, Building, 
+  Zap, Wand2, Moon, Sun, User, MapPin, Building, 
   Calendar, Image as ImageIcon, Trash2, FileSpreadsheet, Upload, 
   ShieldAlert, Thermometer, Activity, Sliders, CheckSquare, MinusCircle, RefreshCw,
   Search, Filter, CheckCheck
@@ -19,110 +19,106 @@ interface ChecklistItem {
 }
 
 const initialChecklist: ChecklistItem[] = [
-  // --- CATEGORÍA 1: GABINETE, ESTRUCTURA Y ENVOLVENTE (1 - 12) ---
-  { id: 1, category: '1. Gabinete y Envolvente', description: 'Estado general de la pintura exterior e interior del gabinete', status: null, comment: '', images: [] },
-  { id: 2, category: '1. Gabinete y Envolvente', description: 'Ausencia de corrosión, óxido o ampollas en la lámina metálica', status: null, comment: '', images: [] },
-  { id: 3, category: '1. Gabinete y Envolvente', description: 'Fijación y anclaje del gabinete a la pared, suelo o estructura base', status: null, comment: '', images: [] },
-  { id: 4, category: '1. Gabinete y Envolvente', description: 'Nivelación y alineación mecánica general del gabinete', status: null, comment: '', images: [] },
-  { id: 5, category: '1. Gabinete y Envolvente', description: 'Inexistencia de deformaciones, abolladuras o golpes en la estructura', status: null, comment: '', images: [] },
-  { id: 6, category: '1. Gabinete y Envolvente', description: 'Limpieza exterior del gabinete (libre de polvo, grasa y contaminantes)', status: null, comment: '', images: [] },
-  { id: 7, category: '1. Gabinete y Envolvente', description: 'Limpieza interior del gabinete y eliminación de residuos conductores', status: null, comment: '', images: [] },
-  { id: 8, category: '1. Gabinete y Envolvente', description: 'Estado del zócalo o canaleta base de soporte del tablero', status: null, comment: '', images: [] },
-  { id: 9, category: '1. Gabinete y Envolvente', description: 'Inspección de platabandas y tapas cubre-equipos frontales', status: null, comment: '', images: [] },
-  { id: 10, category: '1. Gabinete y Envolvente', description: 'Presencia y estado de tornillería de fijación de tapas frontales', status: null, comment: '', images: [] },
-  { id: 11, category: '1. Gabinete y Envolvente', description: 'Verificación del grado de protección IP indicado contra agua y polvo', status: null, comment: '', images: [] },
-  { id: 12, category: '1. Gabinete y Envolvente', description: 'Ausencia de plagas, insectos o roedores en el interior del gabinete', status: null, comment: '', images: [] },
+  // --- 1. DATOS GENERALES DEL TABLERO (1-12) ---
+  { id: 1, category: '1. Datos Generales', description: 'Fecha [xx/xx/xxxx]', status: null, comment: '', images: [] },
+  { id: 2, category: '1. Datos Generales', description: 'Hora [xx:xx]', status: null, comment: '', images: [] },
+  { id: 3, category: '1. Datos Generales', description: 'Nombre tablero [texto libre]', status: null, comment: '', images: [] },
+  { id: 4, category: '1. Datos Generales', description: 'Tag [texto libre]', status: null, comment: '', images: [] },
+  { id: 5, category: '1. Datos Generales', description: 'N° Activo Fijo [n°]', status: null, comment: '', images: [] },
+  { id: 6, category: '1. Datos Generales', description: 'Nombre tablero de alimentación [texto libre]', status: null, comment: '', images: [] },
+  { id: 7, category: '1. Datos Generales', description: 'Edificio [texto libre]', status: null, comment: '', images: [] },
+  { id: 8, category: '1. Datos Generales', description: 'Piso [n°]', status: null, comment: '', images: [] },
+  { id: 9, category: '1. Datos Generales', description: 'Sector [texto libre]', status: null, comment: '', images: [] },
+  { id: 10, category: '1. Datos Generales', description: 'Nombre mantenedor responsable del Mantenimiento Preventivo [texto libre]', status: null, comment: '', images: [] },
+  { id: 11, category: '1. Datos Generales', description: '¿Cuál es el número de OT del mantenimiento? [1234567]', status: null, comment: '', images: [] },
+  { id: 12, category: '1. Datos Generales', description: '¿Estado de cierre? [abierto/cerrado]', status: null, comment: '', images: [] },
 
-  // --- CATEGORÍA 2: PUERTAS, CERRADURAS Y HERMETICIDAD (13 - 22) ---
-  { id: 13, category: '2. Puertas y Hermeticidad', description: 'Estado de bisagras de puertas (alineación y suavidad de giro)', status: null, comment: '', images: [] },
-  { id: 14, category: '2. Puertas y Hermeticidad', description: 'Funcionamiento de chapas, manillas, llaves y mecanismos de cierre', status: null, comment: '', images: [] },
-  { id: 15, category: '2. Puertas y Hermeticidad', description: 'Estado y continuidad de la empaquetadura o caucho de hermeticidad', status: null, comment: '', images: [] },
-  { id: 16, category: '2. Puertas y Hermeticidad', description: 'Ajuste y cierre hermético de las puertas principales y secundarias', status: null, comment: '', images: [] },
-  { id: 17, category: '2. Puertas y Hermeticidad', description: 'Funcionamiento del tope o retenedor mecánico de apertura de puerta', status: null, comment: '', images: [] },
-  { id: 18, category: '2. Puertas y Hermeticidad', description: 'Estado de la ventana visor / policarbonato de inspección exterior', status: null, comment: '', images: [] },
-  { id: 19, category: '2. Puertas y Hermeticidad', description: 'Puesta a tierra flexible (trencilla/cable PE) entre puerta y gabinete', status: null, comment: '', images: [] },
-  { id: 20, category: '2. Puertas y Hermeticidad', description: 'Estado y sellado de prensaestopas en entrada y salida de cables', status: null, comment: '', images: [] },
-  { id: 21, category: '2. Puertas y Hermeticidad', description: 'Sellado de perforaciones en reserva o no utilizadas con tapones IP', status: null, comment: '', images: [] },
-  { id: 22, category: '2. Puertas y Hermeticidad', description: 'Estado de bolsillos portaplanos situados en el interior de la puerta', status: null, comment: '', images: [] },
+  // --- 2. MEDICIONES ELÉCTRICAS (13-28) ---
+  { id: 13, category: '2. Mediciones Eléctricas', description: 'Tipo de carga: ¿tiene circuitos trifásicos? [si/no]', status: null, comment: '', images: [] },
+  { id: 14, category: '2. Mediciones Eléctricas', description: 'Breaker general: IR [A]', status: null, comment: '', images: [] },
+  { id: 15, category: '2. Mediciones Eléctricas', description: 'Breaker general: IS [A]', status: null, comment: '', images: [] },
+  { id: 16, category: '2. Mediciones Eléctricas', description: 'Breaker general: IT [A]', status: null, comment: '', images: [] },
+  { id: 17, category: '2. Mediciones Eléctricas', description: 'Breaker general: Ineutro [A]', status: null, comment: '', images: [] },
+  { id: 18, category: '2. Mediciones Eléctricas', description: 'Alimentador general: Itierra [A]', status: null, comment: '', images: [] },
+  { id: 19, category: '2. Mediciones Eléctricas', description: 'Alimentador general: Ifuga (IR+IS+IT+Ineutro+Itierra) (medido con pinza envolvente) [A]', status: null, comment: '', images: [] },
+  { id: 20, category: '2. Mediciones Eléctricas', description: 'Breaker general: VR-S [V]', status: null, comment: '', images: [] },
+  { id: 21, category: '2. Mediciones Eléctricas', description: 'Breaker general: VS-T [V]', status: null, comment: '', images: [] },
+  { id: 22, category: '2. Mediciones Eléctricas', description: 'Breaker general: VR-T [V]', status: null, comment: '', images: [] },
+  { id: 23, category: '2. Mediciones Eléctricas', description: 'Breaker general: VR-neutro [V]', status: null, comment: '', images: [] },
+  { id: 24, category: '2. Mediciones Eléctricas', description: 'Breaker general: VS-neutro [V]', status: null, comment: '', images: [] },
+  { id: 25, category: '2. Mediciones Eléctricas', description: 'Breaker general: VT-neutro [V]', status: null, comment: '', images: [] },
+  { id: 26, category: '2. Mediciones Eléctricas', description: 'Breaker general: Vneutro-tierra [V]', status: null, comment: '', images: [] },
+  { id: 27, category: '2. Mediciones Eléctricas', description: 'Breaker general: Secuencia de fases [reloj/contrareloj]', status: null, comment: '', images: [] },
+  { id: 28, category: '2. Mediciones Eléctricas', description: 'Breaker general: Ajuste [A]', status: null, comment: '', images: [] },
 
-  // --- CATEGORÍA 3: BARRAS PRINCIPALES, SECUNDARIAS Y AISLADORES (23 - 33) ---
-  { id: 23, category: '3. Barras y Conexiones', description: 'Limpieza de barras de cobre / aluminio distribuidoras de fase', status: null, comment: '', images: [] },
-  { id: 24, category: '3. Barras y Conexiones', description: 'Verificación visual de corrosión, sulfatación o degradación en barras', status: null, comment: '', images: [] },
-  { id: 25, category: '3. Barras y Conexiones', description: 'Apriete y torque de uniones de barras con llave dinamométrica', status: null, comment: '', images: [] },
-  { id: 26, category: '3. Barras y Conexiones', description: 'Marcación / sellado con pintura o torque seal en pernos de barra', status: null, comment: '', images: [] },
-  { id: 27, category: '3. Barras y Conexiones', description: 'Estado térmico visual (ausencia de decoloración por sobrecalentamiento)', status: null, comment: '', images: [] },
-  { id: 28, category: '3. Barras y Conexiones', description: 'Estado de aisladores soporte de barras (ausencia de grietas o arcos)', status: null, comment: '', images: [] },
-  { id: 29, category: '3. Barras y Conexiones', description: 'Distancias de aislamiento eléctrico entre fases (L1, L2, L3)', status: null, comment: '', images: [] },
-  { id: 30, category: '3. Barras y Conexiones', description: 'Distancia de aislamiento entre barras de fase y la estructura a tierra', status: null, comment: '', images: [] },
-  { id: 31, category: '3. Barras y Conexiones', description: 'Identificación y código de colores normativo de fases en barras', status: null, comment: '', images: [] },
-  { id: 32, category: '3. Barras y Conexiones', description: 'Estado y fijación de barreras aislantes transparentes cubre-barras', status: null, comment: '', images: [] },
-  { id: 33, category: '3. Barras y Conexiones', description: 'Estado de la barra de neutro aislada y sus bornes de derivación', status: null, comment: '', images: [] },
+  // --- 3. POWER METER Y CIRCUITOS (29-37) ---
+  { id: 29, category: '3. Power Meter y Circuitos', description: 'Cantidad de circuitos [n°]', status: null, comment: '', images: [] },
+  { id: 30, category: '3. Power Meter y Circuitos', description: '¿Tiene Power Meter? [si/no]', status: null, comment: '', images: [] },
+  { id: 31, category: '3. Power Meter y Circuitos', description: '¿Está el Power Meter conectado a punto de red? [si/no/NA]', status: null, comment: '', images: [] },
+  { id: 32, category: '3. Power Meter y Circuitos', description: 'Power Meter: IRmax [A]', status: null, comment: '', images: [] },
+  { id: 33, category: '3. Power Meter y Circuitos', description: 'Power Meter: ISmax [A]', status: null, comment: '', images: [] },
+  { id: 34, category: '3. Power Meter y Circuitos', description: 'Power Meter: ITmax [A]', status: null, comment: '', images: [] },
+  { id: 35, category: '3. Power Meter y Circuitos', description: 'Power Meter: F.Pot. instantáneo [0 a 1]', status: null, comment: '', images: [] },
+  { id: 36, category: '3. Power Meter y Circuitos', description: 'Power Meter: THD-V instantáneo [%]', status: null, comment: '', images: [] },
+  { id: 37, category: '3. Power Meter y Circuitos', description: 'Power Meter: THD-I instantáneo [%]', status: null, comment: '', images: [] },
 
-  // --- CATEGORÍA 4: CABLEADO, CONEXIONES Y REGLETAS (34 - 44) ---
-  { id: 34, category: '4. Cableado y Regletas', description: 'Orden, peinado y zunchado con amarras plásticas del cableado de fuerza', status: null, comment: '', images: [] },
-  { id: 35, category: '4. Cableado y Regletas', description: 'Ordenamiento y canalización del cableado de control y señales', status: null, comment: '', images: [] },
-  { id: 36, category: '4. Cableado y Regletas', description: 'Estado del aislamiento de conductores (ausencia de cristalización o cortes)', status: null, comment: '', images: [] },
-  { id: 37, category: '4. Cableado y Regletas', description: 'Radio de curvatura adecuado en la acometida de cables principales', status: null, comment: '', images: [] },
-  { id: 38, category: '4. Cableado y Regletas', description: 'Rotulación e identificación clara de cables según plano unifilar', status: null, comment: '', images: [] },
-  { id: 39, category: '4. Cableado y Regletas', description: 'Estado y apriete de terminales / punteras de compresión en cables', status: null, comment: '', images: [] },
-  { id: 40, category: '4. Cableado y Regletas', description: 'Fijación y estado de regletas / bornas de conexión en riel DIN', status: null, comment: '', images: [] },
-  { id: 41, category: '4. Cableado y Regletas', description: 'Identificación y numeración de regletas de bornes de control', status: null, comment: '', images: [] },
-  { id: 42, category: '4. Cableado y Regletas', description: 'Estado de canaletas plásticas de distribución (ranuradas y con tapa)', status: null, comment: '', images: [] },
-  { id: 43, category: '4. Cableado y Regletas', description: 'Holgura y reserva de longitud de cables para mantenimiento', status: null, comment: '', images: [] },
-  { id: 44, category: '4. Cableado y Regletas', description: 'Verificación de no coexistencia de cables de potencia con señales débiles', status: null, comment: '', images: [] },
+  // --- 4. TEMPERATURA (38-40) ---
+  { id: 38, category: '4. Temperatura', description: '¿Posee puntos calientes? [si/no]', status: null, comment: '', images: [] },
+  { id: 39, category: '4. Temperatura', description: '¿Máxima temperatura interior? [°C]', status: null, comment: '', images: [] },
+  { id: 40, category: '4. Temperatura', description: '¿Lugar/equipo de la máxima temperatura interior? (nombre equipo y circuito) [texto libre]', status: null, comment: '', images: [] },
 
-  // --- CATEGORÍA 5: INTERRUPTORES Y PROTECCIONES ELÉCTRICAS (45 - 55) ---
-  { id: 45, category: '5. Protecciones y Disyuntores', description: 'Estado del interruptor general de cabecera / caja moldeada', status: null, comment: '', images: [] },
-  { id: 46, category: '5. Protecciones y Disyuntores', description: 'Apriete de terminales de entrada y salida del alimentador general', status: null, comment: '', images: [] },
-  { id: 47, category: '5. Protecciones y Disyuntores', description: 'Funcionamiento mecánico del mando manual (ON / OFF / TRIP)', status: null, comment: '', images: [] },
-  { id: 48, category: '5. Protecciones y Disyuntores', description: 'Ajuste de disparadores térmicos y magnéticos del interruptor general', status: null, comment: '', images: [] },
-  { id: 49, category: '5. Protecciones y Disyuntores', description: 'Estado de interruptores termomagnéticos derivados (MCB / MCCB)', status: null, comment: '', images: [] },
-  { id: 50, category: '5. Protecciones y Disyuntores', description: 'Apriete de conexiones en bornes de interruptores derivados', status: null, comment: '', images: [] },
-  { id: 51, category: '5. Protecciones y Disyuntores', description: 'Marcación de capacidad nominal (Ampere y kAIC) visible en protecciones', status: null, comment: '', images: [] },
-  { id: 52, category: '5. Protecciones y Disyuntores', description: 'Ausencia de ruidos, chisporroteos o humos en interruptores energizados', status: null, comment: '', images: [] },
-  { id: 53, category: '5. Protecciones y Disyuntores', description: 'Verificación de cámara apagachispas y contactos en interruptores', status: null, comment: '', images: [] },
-  { id: 54, category: '5. Protecciones y Disyuntores', description: 'Bloqueo de seguridad LOTO (Lockout/Tagout) operable en interruptores', status: null, comment: '', images: [] },
-  { id: 55, category: '5. Protecciones y Disyuntores', description: 'Coordinación y selectividad visible de protecciones derivadas', status: null, comment: '', images: [] },
+  // --- 5. INSPECCIÓN VISUAL Y SEGURIDAD (41-59) ---
+  { id: 41, category: '5. Inspección Visual', description: '¿Existen elementos sobrepasados o que puedan ver sobrepasada su capacidad nominal de corriente, como interruptores, contactores, diferenciales, conductores u otros? [si/no]', status: null, comment: '', images: [] },
+  { id: 42, category: '5. Inspección Visual', description: '¿Cuenta con la indicación del Índice de Protección (IP)? [si/no]', status: null, comment: '', images: [] },
+  { id: 43, category: '5. Inspección Visual', description: '¿El grado de protección IP del tablero y sus pasadas de cables es adecuado para el ambiente donde se encuentra instalado? [si/no]', status: null, comment: '', images: [] },
+  { id: 44, category: '5. Inspección Visual', description: '¿Los alimentadores y circuitos están marcados de forma legible, permanente e indeleble? [si/no]', status: null, comment: '', images: [] },
+  { id: 45, category: '5. Inspección Visual', description: '¿Posee un cuadro de cargas para identificar los circuitos y su destino/función? [si/no]', status: null, comment: '', images: [] },
+  { id: 46, category: '5. Inspección Visual', description: '¿Posee un diagrama unilineal legible y actualizado, y que esté en concordancia con el cuadro de cargas? [si/no]', status: null, comment: '', images: [] },
+  { id: 47, category: '5. Inspección Visual', description: '¿Posee de forma clara la posición que deben tener las palancas de accionamiento de los interruptores, al cerrar o abrir el circuito? [si/no]', status: null, comment: '', images: [] },
+  { id: 48, category: '5. Inspección Visual', description: '¿Existen elementos ajenos, almacenamiento u obstrucciones que afecten el acceso, operación, ventilación o mantenimiento del tablero? [si/no]', status: null, comment: '', images: [] },
+  { id: 49, category: '5. Inspección Visual', description: '¿Quedan posiciones disponibles en las barras de neutro y tierra? [si/no]', status: null, comment: '', images: [] },
+  { id: 50, category: '5. Inspección Visual', description: 'Antes del presente Mantenimiento Preventivo, ¿el tablero se encuentra con alta presencia de polvo? [si/no]', status: null, comment: '', images: [] },
+  { id: 51, category: '5. Inspección Visual', description: '¿El tablero posee placa características legible, permanente y con la información mínima requerida? [si/no]', status: null, comment: '', images: [] },
+  { id: 52, category: '5. Inspección Visual', description: '¿Posee señalética de "Peligro Eléctrico"? [si/no]', status: null, comment: '', images: [] },
+  { id: 53, category: '5. Inspección Visual', description: '¿Posee cubierta cubre equipos (contrapuerta)? [si/no]', status: null, comment: '', images: [] },
+  { id: 54, category: '5. Inspección Visual', description: '¿Los dispositivos de maniobra y/o protección solo son accesibles en la contrapuerta? [si/no]', status: null, comment: '', images: [] },
+  { id: 55, category: '5. Inspección Visual', description: '¿Existe protección acrílica para barras de fases? [si/no]', status: null, comment: '', images: [] },
+  { id: 56, category: '5. Inspección Visual', description: '¿Cumple con código de colores (azul, negro, rojo, blanco, verde, verde/amarillo)? [si/no]', status: null, comment: '', images: [] },
+  { id: 57, category: '5. Inspección Visual', description: '¿Cuenta con borneras de conexión? [si/no]', status: null, comment: '', images: [] },
+  { id: 58, category: '5. Inspección Visual', description: '¿Existe una iluminación mínima de 500 lux para revisar/operar el tablero? [si/no]', status: null, comment: '', images: [] },
+  { id: 59, category: '5. Inspección Visual', description: '¿Se puede acceder adecuadamente al tablero para mantenimiento u operación? [si/no]', status: null, comment: '', images: [] },
 
-  // --- CATEGORÍA 6: PROTECCIONES DIFERENCIALES Y TIERRA (56 - 65) ---
-  { id: 56, category: '6. Diferenciales y Tierra PE', description: 'Prueba de funcionamiento mecánico de diferenciales mediante botón TEST', status: null, comment: '', images: [] },
-  { id: 57, category: '6. Diferenciales y Tierra PE', description: 'Verificación de sensibilidad mA e intensidad nominal de diferenciales', status: null, comment: '', images: [] },
-  { id: 58, category: '6. Diferenciales y Tierra PE', description: 'Estado y apriete de conexiones en protectores diferenciales', status: null, comment: '', images: [] },
-  { id: 59, category: '6. Diferenciales y Tierra PE', description: 'Conexión de la barra principal de puesta a tierra (PE) al gabinete', status: null, comment: '', images: [] },
-  { id: 60, category: '6. Diferenciales y Tierra PE', description: 'Continuidad eléctrica entre estructura metálica y barra PE', status: null, comment: '', images: [] },
-  { id: 61, category: '6. Diferenciales y Tierra PE', description: 'Identificación y etiquetado normativo de la barra PE (verde/amarillo)', status: null, comment: '', images: [] },
-  { id: 62, category: '6. Diferenciales y Tierra PE', description: 'Apriete de conductores de tierra de protección derivados', status: null, comment: '', images: [] },
-  { id: 63, category: '6. Diferenciales y Tierra PE', description: 'Estado de protectores de sobretensión transitoria (DPS / SPD)', status: null, comment: '', images: [] },
-  { id: 64, category: '6. Diferenciales y Tierra PE', description: 'Verificación del indicador de estado del DPS (Verde: OK / Rojo: Falla)', status: null, comment: '', images: [] },
-  { id: 65, category: '6. Diferenciales y Tierra PE', description: 'Medición / registro de la resistencia de la malla de tierra local', status: null, comment: '', images: [] },
+  // --- 6. ESTADO DE COMPONENTES (60-77) ---
+  { id: 60, category: '6. Estado de Componentes', description: 'En caso de tener instrumentos de medida, ¿miden correctamente voltaje y corriente? [si/no/NA]', status: null, comment: '', images: [] },
+  { id: 61, category: '6. Estado de Componentes', description: '¿Se encuentran terminales sueltos? [si/no]', status: null, comment: '', images: [] },
+  { id: 62, category: '6. Estado de Componentes', description: '¿Se encuentran señales de arco, carbonización, y/o derretimiento de cubierta de cables/equipos/barras? [si/no]', status: null, comment: '', images: [] },
+  { id: 63, category: '6. Estado de Componentes', description: '¿La ventilación del tablero es adecuada considerando temperatura interior, obstrucciones, ventiladores y filtros? [si/no]', status: null, comment: '', images: [] },
+  { id: 64, category: '6. Estado de Componentes', description: '¿Los filtros se encuentran sucios o los sacaron antes del presente Mantenimiento Preventivo? [si/no/NA]', status: null, comment: '', images: [] },
+  { id: 65, category: '6. Estado de Componentes', description: '¿Las luces piloto están en buen estado? [si/no]', status: null, comment: '', images: [] },
+  { id: 66, category: '6. Estado de Componentes', description: '¿Envolvente (gabinete, bisagras y pinturas) se encuentran en buen estado, sin deformaciones golpes fisuras o corrosión crítica? [si/no]', status: null, comment: '', images: [] },
+  { id: 67, category: '6. Estado de Componentes', description: '¿Los aparatos de maniobra y/o protecciones están marcados de forma legible, permanente e indeleble? [si/no]', status: null, comment: '', images: [] },
+  { id: 68, category: '6. Estado de Componentes', description: '¿Están desconectadas entre sí las barras de neutro y tierra? [si/no]', status: null, comment: '', images: [] },
+  { id: 69, category: '6. Estado de Componentes', description: '¿La bandeja interior está en buen estado (tapa, laterales, etc.)? [si/no]', status: null, comment: '', images: [] },
+  { id: 70, category: '6. Estado de Componentes', description: '¿Todos los elementos dentro del tablero (barras, protecciones, conductores, canalizaciones, otros equipos) están soportados correctamente, sin solturas o apoyos improvisados? [si/no]', status: null, comment: '', images: [] },
+  { id: 71, category: '6. Estado de Componentes', description: '¿Los cables están protegidos de cortes en los accesos y salidas del tablero (uso de burletes o accesorios tipo prensa estopa? [si/no]', status: null, comment: '', images: [] },
+  { id: 72, category: '6. Estado de Componentes', description: '¿Existen circuitos que debieran contar con protección diferencial y no la poseen? [si/no]', status: null, comment: '', images: [] },
+  { id: 73, category: '6. Estado de Componentes', description: '¿Puerta del tablero operativa, abre, cierra y permite cierre seguro, con llave maestra eléctrica o dentro de sala eléctrica? [si/no]', status: null, comment: '', images: [] },
+  { id: 74, category: '6. Estado de Componentes', description: '¿Está debidamente anclado al piso/muro/pedestal? [si/no]', status: null, comment: '', images: [] },
+  { id: 75, category: '6. Estado de Componentes', description: '¿La cubierta cubre equipos tiene un cierre completo y adecuado? [si/no]', status: null, comment: '', images: [] },
+  { id: 76, category: '6. Estado de Componentes', description: '¿La estructura está aterrizada? [si/no]', status: null, comment: '', images: [] },
+  { id: 77, category: '6. Estado de Componentes', description: '¿Los dispositivos de control, indicador visual o luces piloto, cuentan con una protección que tiene como máximo de 10 Amperes? [si/no]', status: null, comment: '', images: [] },
 
-  // --- CATEGORÍA 7: CONTACTORES, RELÉS Y ARRANCADORES (66 - 74) ---
-  { id: 66, category: '7. Control y Arrancadores', description: 'Estado de bobinas y núcleo magnético de contactores (sin zumbidos)', status: null, comment: '', images: [] },
-  { id: 67, category: '7. Control y Arrancadores', description: 'Inspección visual del estado de contactos principales (desgaste / picaduras)', status: null, comment: '', images: [] },
-  { id: 68, category: '7. Control y Arrancadores', description: 'Funcionamiento de contactos auxiliares NA/NC', status: null, comment: '', images: [] },
-  { id: 69, category: '7. Control y Arrancadores', description: 'Regulación del relé térmico de sobrecarga según corriente nominal', status: null, comment: '', images: [] },
-  { id: 70, category: '7. Control y Arrancadores', description: 'Prueba de disparo manual del relé térmico de sobrecarga', status: null, comment: '', images: [] },
-  { id: 71, category: '7. Control y Arrancadores', description: 'Estado de variadores de frecuencia (VFD) y arrancadores suaves', status: null, comment: '', images: [] },
-  { id: 72, category: '7. Control y Arrancadores', description: 'Limpieza de disipadores de calor y ventiladores propios del VFD', status: null, comment: '', images: [] },
-  { id: 73, category: '7. Control y Arrancadores', description: 'Verificación de parámetros básicos y códigos de alarma en pantallas VFD', status: null, comment: '', images: [] },
-  { id: 74, category: '7. Control y Arrancadores', description: 'Operación de transformadores de control o de aislamiento (24V/110V/220V)', status: null, comment: '', images: [] },
-
-  // --- CATEGORÍA 8: INSTRUMENTACIÓN, MEDICIÓN Y MANDO (75 - 80) ---
-  { id: 75, category: '8. Instrumentación y Mando', description: 'Operación y lectura de voltímetros y amperímetros análogos/digitales', status: null, comment: '', images: [] },
-  { id: 76, category: '8. Instrumentación y Mando', description: 'Estado de selectores voltimétricos y amperimétricos de carátula', status: null, comment: '', images: [] },
-  { id: 77, category: '8. Instrumentación y Mando', description: 'Estado de luces piloto indicadoras de presencia de fase (L1-L2-L3)', status: null, comment: '', images: [] },
-  { id: 78, category: '8. Instrumentación y Mando', description: 'Estado de pulsadores de marcha, parada y parada de emergencia (Seta)', status: null, comment: '', images: [] },
-  { id: 79, category: '8. Instrumentación y Mando', description: 'Estado y cableado de transformadores de corriente (TCs) de medición', status: null, comment: '', images: [] },
-  { id: 80, category: '8. Instrumentación y Mando', description: 'Funcionamiento de medidores multifunción y comunicación de red', status: null, comment: '', images: [] },
-
-  // --- CATEGORÍA 9: VENTILACIÓN, CLIMATIZACIÓN Y SEGURIDAD (81 - 87) ---
-  { id: 81, category: '9. Climatización y Seguridad', description: 'Funcionamiento de extractores de aire y ventiladores del gabinete', status: null, comment: '', images: [] },
-  { id: 82, category: '9. Climatización y Seguridad', description: 'Estado y limpieza de filtros de aire en rejillas de ventilación', status: null, comment: '', images: [] },
-  { id: 83, category: '9. Climatización y Seguridad', description: 'Funcionamiento de termostatos e higrostatos de control térmico', status: null, comment: '', images: [] },
-  { id: 84, category: '9. Climatización y Seguridad', description: 'Operación de la resistencia calefactora anticondensación', status: null, comment: '', images: [] },
-  { id: 85, category: '9. Climatización y Seguridad', description: 'Presencia y legibilidad del diagrama unifilar y esquemas dentro del tablero', status: null, comment: '', images: [] },
-  { id: 86, category: '9. Climatización y Seguridad', description: 'Carteles de advertencia de riesgo eléctrico, Arc Flash y tensión presente', status: null, comment: '', images: [] },
-  { id: 87, category: '9. Climatización y Seguridad', description: 'Acrílicos de protección / policarbonato contra contactos directos', status: null, comment: '', images: [] }
+  // --- 7. CONEXIONES, PRUEBAS Y LIMPIEZA (78-87) ---
+  { id: 78, category: '7. Conexiones y Pruebas', description: '¿Los conductores están conectados correctamente, con terminales de conexión, sin conexiones deficientes? [si/no]', status: null, comment: '', images: [] },
+  { id: 79, category: '7. Conexiones y Pruebas', description: '¿Botón TEST de diferenciales funciona? [si/no/NA]', status: null, comment: '', images: [] },
+  { id: 80, category: '7. Conexiones y Pruebas', description: '¿La sensibilidad de los diferenciales es la nominal? [si/no/NA]', status: null, comment: '', images: [] },
+  { id: 81, category: '7. Conexiones y Pruebas', description: '¿Se realizó prueba de transferencia (si aplica)? [si/no/NA]', status: null, comment: '', images: [] },
+  { id: 82, category: '7. Conexiones y Pruebas', description: '¿Se realizó la limpieza técnica del tablero? [si/no]', status: null, comment: '', images: [] },
+  { id: 83, category: '7. Conexiones y Pruebas', description: '¿Se realizó el reapriete de conexiones (si aplica)? [si/no/NA]', status: null, comment: '', images: [] },
+  { id: 84, category: '7. Conexiones y Pruebas', description: '¿Se retiraron elementos ajenos? [si/no/NA]', status: null, comment: '', images: [] },
+  { id: 85, category: '7. Conexiones y Pruebas', description: '¿Requiere corrección urgente? [si/no]', status: null, comment: '', images: [] },
+  { id: 86, category: '7. Conexiones y Pruebas', description: '¿Se tiene acción correctiva definida? [si/no/NA]', status: null, comment: '', images: [] },
+  { id: 87, category: '7. Conexiones y Pruebas', description: '¿Existe alguna observación adicional que quiera declarar? [texto libre]', status: null, comment: '', images: [] }
 ];
 
 export default function App() {
@@ -160,7 +156,6 @@ export default function App() {
   const [checklist, setChecklist] = useState<ChecklistItem[]>(initialChecklist);
   const [aiConclusions, setAiConclusions] = useState<{ diagnosis: string; risks: string; recommendations: string }>({ diagnosis: '', risks: '', recommendations: '' });
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
-  const [showPreview, setShowPreview] = useState(false);
 
   // Filters for handling 87 items cleanly
   const [selectedCategoryFilter, setSelectedCategoryFilter] = useState('ALL');
@@ -330,7 +325,6 @@ export default function App() {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (window as any).html2pdf().set(opt).from(element).save().then(() => {
       setIsGeneratingPDF(false);
-      setShowPreview(false);
     });
   };
 
@@ -389,11 +383,12 @@ export default function App() {
           </button>
 
           <button 
-            onClick={() => setShowPreview(true)}
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 rounded-lg text-xs md:text-sm font-medium shadow-md transition-all active:scale-95"
+            onClick={handleExportPDF}
+            disabled={!html2pdfReady}
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-3.5 py-2 rounded-lg text-xs md:text-sm font-medium shadow-md transition-all active:scale-95 disabled:opacity-50"
           >
             <FileText className="w-4 h-4" />
-            <span>Vista PDF Carta</span>
+            <span>{!html2pdfReady ? 'Cargando PDF...' : isGeneratingPDF ? 'Generando PDF...' : 'Descargar PDF Carta'}</span>
           </button>
         </div>
       </header>
@@ -753,33 +748,9 @@ export default function App() {
         </section>
       </main>
 
-      {/* MODAL PREVIEW Y GENERADOR DE PDF CARTA */}
-      {}
-      {showPreview && (
-        <div className="fixed inset-0 z-[100] bg-slate-950/80 backdrop-blur-sm flex flex-col p-2 md:p-6 overflow-y-auto items-center">
-          <div className="w-full max-w-4xl bg-slate-800 text-white rounded-t-xl p-4 flex justify-between items-center sticky top-0 shadow-xl border-b border-slate-700 z-10">
-            <div className="flex items-center gap-2">
-              <FileText className="w-5 h-5 text-blue-400" />
-              <h3 className="font-bold text-sm md:text-base">Vista de Impresión / Documento Oficial PDF (87 Puntos Carta)</h3>
-            </div>
-            <div className="flex gap-2">
-              <button onClick={() => setShowPreview(false)} className="px-3 py-1.5 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-lg text-xs font-semibold transition-colors">
-                Cerrar
-              </button>
-              <button 
-                onClick={handleExportPDF} 
-                disabled={isGeneratingPDF || !html2pdfReady} 
-                className="flex items-center gap-1.5 px-4 py-1.5 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-xs font-bold shadow-md disabled:opacity-50 transition-colors"
-              >
-                <Download className="w-4 h-4" />
-                <span>{!html2pdfReady ? 'Cargando generador PDF...' : isGeneratingPDF ? 'Procesando PDF...' : 'Descargar PDF (87 Puntos)'}</span>
-              </button>
-            </div>
-          </div>
-          
-          <div className="bg-slate-300 w-full max-w-4xl p-4 md:p-8 overflow-x-auto rounded-b-xl">
-            {/* HOJA IMPRESA EN FORMATO CARTA OFICIAL */}
-            <div ref={printRef} className="bg-white p-8 text-slate-900 shadow-2xl mx-auto w-full text-xs" style={{ minHeight: '279mm', width: '216mm', fontFamily: 'Inter, system-ui, Arial, sans-serif' }}>
+      {/* CONTENIDO IMPRIMIBLE PDF (oculto en pantalla, visible para html2pdf) */}
+      <div className="fixed top-0 left-0 z-[-1] opacity-0 pointer-events-none" style={{ width: '216mm' }}>
+        <div ref={printRef} className="bg-white p-8 text-slate-900 text-xs" style={{ minHeight: '279mm', fontFamily: 'Inter, system-ui, Arial, sans-serif' }}>
               
               {/* Encabezado del Reporte */}
               <div className="flex justify-between items-center border-b-4 border-slate-900 pb-4 mb-6">
@@ -936,9 +907,7 @@ export default function App() {
               </div>
 
             </div>
-          </div>
         </div>
-      )}
     </div>
   );
 }
