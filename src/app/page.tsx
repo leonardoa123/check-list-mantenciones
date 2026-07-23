@@ -2,10 +2,10 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Camera, FileText, CheckCircle, AlertTriangle, XCircle, 
-  Zap, Wand2, Moon, Sun, User, MapPin, Building, 
-  Calendar, Image as ImageIcon, Trash2, FileSpreadsheet, Upload, 
-  ShieldAlert, Thermometer, Activity, Sliders, CheckSquare, MinusCircle, RefreshCw,
+  Camera, FileText, CheckCircle, XCircle, 
+  Zap, Wand2, Moon, Sun, Building, 
+  Trash2, FileSpreadsheet, 
+  Activity, CheckSquare, MinusCircle,
   Search, Filter, CheckCheck
 } from 'lucide-react';
 
@@ -142,16 +142,6 @@ export default function App() {
     overallStatus: 'OPERATIVO'
   });
 
-  // Electrical Measurements
-  const [measurements, setMeasurements] = useState({
-    vL1L2: '', vL2L3: '', vL3L1: '',
-    vL1N: '', vL2N: '', vL3N: '',
-    vNPE: '',
-    iL1: '', iL2: '', iL3: '', iN: '',
-    tempMax: '',
-    ambientTemp: ''
-  });
-
   const [logo, setLogo] = useState<string | null>('/logo-empresa.png');
   const [checklist, setChecklist] = useState<ChecklistItem[]>(initialChecklist);
   const [aiConclusions, setAiConclusions] = useState<{ diagnosis: string; risks: string; recommendations: string }>({ diagnosis: '', risks: '', recommendations: '' });
@@ -182,11 +172,6 @@ export default function App() {
   const handleProjectDataChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
     setProjectData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleMeasurementChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setMeasurements(prev => ({ ...prev, [name]: value }));
   };
 
   const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -231,10 +216,10 @@ export default function App() {
     }));
   };
 
-  // Helper to mark visible items as OK quickly
+  // Helper to mark visible items as SI quickly
   const markVisibleAsOK = () => {
     const visibleIds = filteredChecklist.map(i => i.id);
-    setChecklist(prev => prev.map(item => visibleIds.includes(item.id) ? { ...item, status: 'OK' } : item));
+    setChecklist(prev => prev.map(item => visibleIds.includes(item.id) ? { ...item, status: 'SI' } : item));
   };
 
   const exportToCSV = () => {
@@ -273,38 +258,6 @@ export default function App() {
     document.body.removeChild(link);
   };
 
-  const generateAIReport = () => {
-    const criticalItems = checklist.filter(i => i.status === 'CRIT');
-    const obsItems = checklist.filter(i => i.status === 'OBS');
-    const okItems = checklist.filter(i => i.status === 'OK');
-
-    let diagnosis = '';
-    let risks = '';
-    let recommendations = '';
-
-    const tempVal = parseFloat(measurements.tempMax || '0');
-    const tempAlert = tempVal > 60 ? ` Se registra temperatura elevada en termografía (${tempVal}°C).` : '';
-
-    if (criticalItems.length > 0) {
-      diagnosis = `El tablero ${projectData.boardTag} presenta un estado CRÍTICO DE OPERACIÓN tras la evaluación de los 87 puntos normativos MP. Se detectan ${criticalItems.length} punto(s) en falla crítica.${tempAlert}`;
-      risks = `Riesgo alto de arco eléctrico (Arc Flash), cortocircuito o falla mayor por: ${criticalItems.map(i => `#${i.id} ${i.description}`).slice(0, 4).join('; ')}.`;
-      recommendations = `1. Programar libranza de emergencia para desenergizar e intervenir el tablero.\n2. Ejecutar torque con torquímetro y reemplazar componentes defectuosos en ítems: ${criticalItems.map(i => `#${i.id}`).join(', ')}.\n3. Efectuar pruebas de aislamiento (Megger) a 1000V en barras y circuitos derivados antes de energizar.`;
-      setProjectData(prev => ({ ...prev, overallStatus: 'FUERA DE SERVICIO / CRÍTICO' }));
-    } else if (obsItems.length > 0 || tempVal > 45) {
-      diagnosis = `El tablero ${projectData.boardTag} se encuentra OPERATIVO CON OBSERVACIONES PREVENTIVAS. Se registraron ${obsItems.length} observaciones técnicas en la pauta de 87 puntos.${tempAlert}`;
-      risks = `Riesgo de falla no programada a mediano plazo y degradación de componentes por acumulación de puntos observados.`;
-      recommendations = `1. Programar mantenimiento correctivo menor en la próxima ventana técnica.\n2. Efectuar ajuste de conexiones, limpieza de filtros y reapriete en los ítems: ${obsItems.map(i => `#${i.id}`).slice(0, 6).join(', ')}.\n3. Reinspeccionar en un plazo de 30 a 60 días.`;
-      setProjectData(prev => ({ ...prev, overallStatus: 'OPERATIVO CON OBS.' }));
-    } else {
-      diagnosis = `El tablero ${projectData.boardTag} se encuentra en ÓPTIMAS CONDICIONES OPERATIVAS (${okItems.length}/87 puntos conformes). Mediciones térmicas y eléctricas dentro de parámetros nominales.`;
-      risks = `Riesgo operacional mínimo trabajando bajo parámetros de diseño nominales.`;
-      recommendations = `1. Mantener programa de mantenimiento preventivo (MP) periódico anual.\n2. Conservar el hermetismo del gabinete ${projectData.ipRating} y mantención de registros en hoja de vida.`;
-      setProjectData(prev => ({ ...prev, overallStatus: 'OPERATIVO' }));
-    }
-
-    setAiConclusions({ diagnosis, risks, recommendations });
-  };
-
   const handleExportPDF = () => {
     if (!html2pdfReady) {
       alert('El generador PDF aún se está cargando. Intente nuevamente en unos segundos.');
@@ -332,6 +285,7 @@ export default function App() {
   const categoriesList = ['ALL', ...Array.from(new Set(initialChecklist.map(i => i.category)))];
 
   const filteredChecklist = checklist.filter(item => {
+    if (item.id < 40 || item.id > 87) return false;
     const matchesCategory = selectedCategoryFilter === 'ALL' || item.category === selectedCategoryFilter;
     const matchesSearch = item.description.toLowerCase().includes(searchTerm.toLowerCase()) || 
                           item.comment.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -363,8 +317,8 @@ export default function App() {
             <Zap className="w-6 h-6 text-yellow-300" />
           </div>
           <div>
-            <h1 className="font-bold text-base sm:text-lg leading-tight">MP Tableros Eléctricos (87 Puntos)</h1>
-            <p className="text-xs text-slate-400 hidden sm:block">Base de Datos & Reportes Preventivos Oficiales</p>
+            <h1 className="font-bold text-base sm:text-lg leading-tight">Check List de Mantenimiento Preventivo</h1>
+            <p className="text-xs text-slate-400 hidden sm:block">Reportes Automáticos</p>
           </div>
         </div>
 
@@ -395,78 +349,32 @@ export default function App() {
 
       <main className="max-w-5xl mx-auto p-4 md:p-6 space-y-6 pb-24">
         
-        {/* SECCIÓN 1: DATOS GENERALES */}
-        {}
+        {/* SECCIÓN 1: FICHA TÉCNICA Y ORDEN DE TRABAJO (Items 1-11) */}
         <section className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-5">
           <div className="flex justify-between items-center border-b border-slate-200 dark:border-slate-700 pb-3 mb-4">
             <h2 className="font-bold text-base md:text-lg flex items-center gap-2 text-blue-600 dark:text-blue-400">
               <Building className="w-5 h-5" /> 1. Ficha Técnica y Orden de Trabajo
             </h2>
             <span className="text-xs bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-mono px-2.5 py-1 rounded-md font-bold">
-              {projectData.otNumber}
+              Items 1-11
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">N° Orden de Trabajo (OT)</label>
-              <input type="text" name="otNumber" value={projectData.otNumber} onChange={handleProjectDataChange} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">TAG / Código de Tablero</label>
-              <input type="text" name="boardTag" value={projectData.boardTag} onChange={handleProjectDataChange} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 font-mono font-bold text-blue-600 dark:text-blue-400 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Tipo de Tablero</label>
-              <input type="text" name="boardType" value={projectData.boardType} onChange={handleProjectDataChange} placeholder="Fuerza, Control, CCM..." className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Proyecto / Planta</label>
-              <input type="text" name="proyecto" value={projectData.proyecto} onChange={handleProjectDataChange} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Ubicación / Sala Eléctrica</label>
-              <input type="text" name="location" value={projectData.location} onChange={handleProjectDataChange} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Cliente / Empresa</label>
-              <input type="text" name="client" value={projectData.client} onChange={handleProjectDataChange} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Tensión Nominal (V)</label>
-              <input type="text" name="voltage" value={projectData.voltage} onChange={handleProjectDataChange} placeholder="380V / 220V" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Corriente Nominal (A)</label>
-              <input type="text" name="currentRating" value={projectData.currentRating} onChange={handleProjectDataChange} placeholder="630 A" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Marca / Modelo / Grado IP</label>
-              <input type="text" name="brandModel" value={projectData.brandModel} onChange={handleProjectDataChange} placeholder="Marca y modelo gabinete" className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Fecha Inspección</label>
-              <input type="date" name="date" value={projectData.date} onChange={handleProjectDataChange} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Técnico Inspector</label>
-              <input type="text" name="technician" value={projectData.technician} onChange={handleProjectDataChange} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Supervisor Responsable</label>
-              <input type="text" name="supervisor" value={projectData.supervisor} onChange={handleProjectDataChange} className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500" />
-            </div>
+            {checklist.filter(item => item.id >= 1 && item.id <= 11).map(item => (
+              <div key={item.id}>
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                  {item.id}. {item.description.split('[')[0].trim()}
+                </label>
+                <input 
+                  type="text" 
+                  value={item.comment} 
+                  onChange={(e) => handleCommentChange(item.id, e.target.value)}
+                  placeholder={item.description.includes('[') ? item.description.split('[')[1].split(']')[0] : ''}
+                  className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+            ))}
           </div>
 
           <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row justify-between items-center gap-3">
@@ -486,92 +394,43 @@ export default function App() {
           </div>
         </section>
 
-        {/* SECCIÓN 2: MEDICIONES ELÉCTRICAS Y TERMOGRAFÍA */}
-        {}
+        {/* SECCIÓN 2: REGISTRO DE MEDICIONES ELÉCTRICAS Y TERMOGRAFÍA (Items 12-39) */}
         <section className="bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-5">
           <h2 className="font-bold text-base md:text-lg mb-4 flex items-center gap-2 text-amber-600 dark:text-amber-400 border-b border-slate-200 dark:border-slate-700 pb-3">
             <Activity className="w-5 h-5" /> 2. Registro de Mediciones Eléctricas y Termografía
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm">
-            {/* Tensión */}
-            <div className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
-              <h3 className="font-bold text-xs uppercase text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-yellow-500" /> Voltajes (V)
-              </h3>
-              <div className="grid grid-cols-3 gap-2">
-                <div>
-                  <span className="text-[10px] text-slate-400">L1-L2</span>
-                  <input type="text" name="vL1L2" value={measurements.vL1L2} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400">L2-L3</span>
-                  <input type="text" name="vL2L3" value={measurements.vL2L3} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400">L3-L1</span>
-                  <input type="text" name="vL3L1" value={measurements.vL3L1} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-                </div>
-              </div>
-              <div className="grid grid-cols-3 gap-2 pt-1">
-                <div>
-                  <span className="text-[10px] text-slate-400">L1-N</span>
-                  <input type="text" name="vL1N" value={measurements.vL1N} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400">L2-N</span>
-                  <input type="text" name="vL2N" value={measurements.vL2N} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400">L3-N</span>
-                  <input type="text" name="vL3N" value={measurements.vL3N} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+            {checklist.filter(item => item.id >= 12 && item.id <= 39).map(item => (
+              <div key={item.id} className="bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                <label className="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                  <span className="font-mono text-blue-600 dark:text-blue-400">{item.id}.</span> {item.description.split('[')[0].trim()}
+                </label>
+                <div className="flex gap-2">
+                  <input 
+                    type="text" 
+                    value={item.comment} 
+                    onChange={(e) => handleCommentChange(item.id, e.target.value)}
+                    placeholder={item.description.includes('[') ? item.description.split('[')[1].split(']')[0] : ''}
+                    className="flex-1 p-2 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs outline-none focus:ring-2 focus:ring-amber-500"
+                  />
+                  <div className="flex gap-1">
+                    <button
+                      onClick={() => handleStatusChange(item.id, item.status === 'SI' ? null : 'SI')}
+                      className={`px-2 py-1 rounded text-[10px] font-bold transition-colors ${item.status === 'SI' ? 'bg-green-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 hover:bg-green-100'}`}
+                    >SI</button>
+                    <button
+                      onClick={() => handleStatusChange(item.id, item.status === 'NO' ? null : 'NO')}
+                      className={`px-2 py-1 rounded text-[10px] font-bold transition-colors ${item.status === 'NO' ? 'bg-red-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 hover:bg-red-100'}`}
+                    >NO</button>
+                    <button
+                      onClick={() => handleStatusChange(item.id, item.status === 'NA' ? null : 'NA')}
+                      className={`px-2 py-1 rounded text-[10px] font-bold transition-colors ${item.status === 'NA' ? 'bg-slate-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-500 hover:bg-slate-300'}`}
+                    >NA</button>
+                  </div>
                 </div>
               </div>
-              <div>
-                <span className="text-[10px] text-slate-400">Tensión Neutro-Tierra (N-PE)</span>
-                <input type="text" name="vNPE" value={measurements.vNPE} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-              </div>
-            </div>
-
-            {/* Corriente */}
-            <div className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
-              <h3 className="font-bold text-xs uppercase text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Sliders className="w-4 h-4 text-blue-500" /> Corrientes (Amperios)
-              </h3>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <span className="text-[10px] text-slate-400">Fase L1</span>
-                  <input type="text" name="iL1" value={measurements.iL1} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400">Fase L2</span>
-                  <input type="text" name="iL2" value={measurements.iL2} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400">Fase L3</span>
-                  <input type="text" name="iL3" value={measurements.iL3} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400">Neutro (N)</span>
-                  <input type="text" name="iN" value={measurements.iN} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-                </div>
-              </div>
-            </div>
-
-            {/* Termografía */}
-            <div className="bg-slate-50 dark:bg-slate-900/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
-              <h3 className="font-bold text-xs uppercase text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <Thermometer className="w-4 h-4 text-red-500" /> Termografía (°C)
-              </h3>
-              <div>
-                <span className="text-[10px] text-slate-400">Temp. Máxima Detectada (°C)</span>
-                <input type="text" name="tempMax" value={measurements.tempMax} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs font-bold text-red-600 dark:text-red-400" />
-              </div>
-              <div>
-                <span className="text-[10px] text-slate-400">Temp. Ambiente (°C)</span>
-                <input type="text" name="ambientTemp" value={measurements.ambientTemp} onChange={handleMeasurementChange} className="w-full p-1.5 border rounded bg-white dark:bg-slate-800 text-center font-mono text-xs" />
-              </div>
-            </div>
+            ))}
           </div>
         </section>
 
@@ -583,26 +442,23 @@ export default function App() {
           <div className="flex flex-col md:flex-row justify-between md:items-center gap-3 border-b border-slate-200 dark:border-slate-700 pb-4 mb-4">
             <div>
               <h2 className="font-bold text-base md:text-lg flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-                <CheckSquare className="w-5 h-5" /> 3. Pauta de Inspección Mantenimiento Preventivo (87 Ítems)
+                <CheckSquare className="w-5 h-5" /> 3. Pauta de Inspección Mantenimiento Preventivo
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Mostrando {filteredChecklist.length} de {checklist.length} preguntas</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Mostrando {filteredChecklist.length} de 48 ítems (40-87)</p>
             </div>
 
             <div className="flex flex-wrap gap-2 text-xs">
               <span className="bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300 px-2.5 py-1 rounded font-semibold">
-                OK: {checklist.filter(i => i.status === 'OK').length}
-              </span>
-              <span className="bg-yellow-100 text-yellow-800 dark:bg-yellow-950 dark:text-yellow-300 px-2.5 py-1 rounded font-semibold">
-                OBS: {checklist.filter(i => i.status === 'OBS').length}
+                SI: {checklist.filter(i => i.id >= 40 && i.id <= 87 && i.status === 'SI').length}
               </span>
               <span className="bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300 px-2.5 py-1 rounded font-semibold">
-                CRIT: {checklist.filter(i => i.status === 'CRIT').length}
+                NO: {checklist.filter(i => i.id >= 40 && i.id <= 87 && i.status === 'NO').length}
               </span>
               <span className="bg-slate-100 text-slate-700 dark:bg-slate-700 dark:text-slate-300 px-2.5 py-1 rounded font-semibold">
-                N/A: {checklist.filter(i => i.status === 'NA').length}
+                N/A: {checklist.filter(i => i.id >= 40 && i.id <= 87 && i.status === 'NA').length}
               </span>
               <span className="bg-slate-200 dark:bg-slate-900 text-slate-500 px-2.5 py-1 rounded font-semibold">
-                Pendientes: {checklist.filter(i => i.status === null).length}
+                Pendientes: {checklist.filter(i => i.id >= 40 && i.id <= 87 && i.status === null).length}
               </span>
             </div>
           </div>
@@ -629,8 +485,8 @@ export default function App() {
                 onChange={(e) => setSelectedCategoryFilter(e.target.value)}
                 className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg p-2 text-xs font-semibold outline-none focus:ring-2 focus:ring-emerald-500 max-w-[220px]"
               >
-                <option value="ALL">Todas las Categorías (87)</option>
-                {categoriesList.filter(c => c !== 'ALL').map((cat, idx) => (
+                <option value="ALL">Todas las Categorías (40-87)</option>
+                {categoriesList.filter(c => c !== 'ALL' && checklist.some(item => item.id >= 40 && item.id <= 87 && item.category === c)).map((cat, idx) => (
                   <option key={idx} value={cat}>{cat}</option>
                 ))}
               </select>
@@ -670,9 +526,8 @@ export default function App() {
                   </p>
 
                   <div className="flex gap-2">
-                    <StatusButton item={item} statusType="OK" icon={CheckCircle} label="Conforme (OK)" colorClass="bg-green-500 text-white border-green-600" />
-                    <StatusButton item={item} statusType="OBS" icon={AlertTriangle} label="Observado" colorClass="bg-amber-500 text-white border-amber-600" />
-                    <StatusButton item={item} statusType="CRIT" icon={XCircle} label="Crítico" colorClass="bg-red-600 text-white border-red-700" />
+                    <StatusButton item={item} statusType="SI" icon={CheckCircle} label="Conforme (SI)" colorClass="bg-green-500 text-white border-green-600" />
+                    <StatusButton item={item} statusType="NO" icon={XCircle} label="No Conforme" colorClass="bg-red-600 text-white border-red-700" />
                     <StatusButton item={item} statusType="NA" icon={MinusCircle} label="N/A" colorClass="bg-slate-500 text-white border-slate-600" />
                   </div>
 
@@ -755,68 +610,46 @@ export default function App() {
               {/* Encabezado del Reporte */}
               <div className="flex justify-between items-center border-b-4 border-slate-900 pb-4 mb-6">
                 <div className="max-w-[65%]">
-                  <h1 className="text-xl font-black text-slate-900 uppercase tracking-tight">Informe Mantenimiento Preventivo MP</h1>
-                  <p className="text-xs font-bold text-blue-800 uppercase tracking-wide">Pauta Técnica de Inspección (87 Puntos de Control)</p>
+                  <h1 className="text-xl font-black text-slate-900 uppercase tracking-tight">Check List de Mantenimiento Preventivo</h1>
+                  <p className="text-xs font-bold text-blue-800 uppercase tracking-wide">Reportes Automáticos</p>
                 </div>
                 <div className="h-16 w-36 flex items-center justify-end">
                   {logo ? <img src={logo} className="max-h-full max-w-full object-contain" alt="Logo" /> : <div className="text-[9px] border p-2 text-slate-400 font-mono text-center">LOGO EMPRESA</div>}
                 </div>
               </div>
 
-              {/* Ficha Base de Datos Tablero */}
+              {/* Ficha Técnica y Orden de Trabajo (Items 1-11) */}
               <div className="mb-6 bg-slate-50 p-4 rounded-lg border border-slate-300">
                 <div className="flex justify-between border-b pb-2 mb-3">
-                  <span className="font-black text-slate-800 uppercase">Ficha Técnica del Tablero</span>
-                  <span className="font-mono font-bold text-blue-900">OT: {projectData.otNumber || 'N/A'}</span>
+                  <span className="font-black text-slate-800 uppercase">1. Ficha Técnica y Orden de Trabajo</span>
+                  <span className="font-mono font-bold text-blue-900">Items 1-11</span>
                 </div>
                 <div className="grid grid-cols-3 gap-y-2 gap-x-4 text-[10px]">
-                  <p><strong>TAG TABLERO:</strong> <span className="font-mono font-bold">{projectData.boardTag || 'S/N'}</span></p>
-                  <p><strong>TIPO:</strong> {projectData.boardType || 'S/N'}</p>
-                  <p><strong>ESTADO:</strong> <span className="font-bold text-blue-900">{projectData.overallStatus}</span></p>
-                  
-                  <p><strong>PROYECTO:</strong> {projectData.proyecto || 'S/N'}</p>
-                  <p><strong>UBICACIÓN:</strong> {projectData.location || 'S/N'}</p>
-                  <p><strong>CLIENTE:</strong> {projectData.client || 'S/N'}</p>
-
-                  <p><strong>TENSIÓN:</strong> {projectData.voltage || 'N/R'}</p>
-                  <p><strong>CORRIENTE NOM.:</strong> {projectData.currentRating || 'N/R'}</p>
-                  <p><strong>MARCA/IP:</strong> {projectData.brandModel || 'N/R'}</p>
-
-                  <p><strong>FECHA:</strong> {projectData.date || 'S/N'}</p>
-                  <p><strong>INSPECTOR:</strong> {projectData.technician || 'S/N'}</p>
-                  <p><strong>SUPERVISOR:</strong> {projectData.supervisor || 'S/N'}</p>
+                  {checklist.filter(item => item.id >= 1 && item.id <= 11).map(item => (
+                    <p key={item.id}><strong>{item.description.split('[')[0].trim().toUpperCase()}:</strong> <span className="font-mono font-bold">{item.comment || 'S/N'}</span></p>
+                  ))}
+                </div>
+                <div className="mt-2 pt-2 border-t border-slate-200">
+                  <span className="text-[10px] font-bold text-blue-900">ESTADO:</span> <span className="font-bold text-blue-900">{projectData.overallStatus}</span>
                 </div>
               </div>
 
-              {/* Tabla de Mediciones Eléctricas */}
+              {/* Registro de Mediciones Eléctricas y Termografía (Items 12-39) */}
               <div className="mb-6">
-                <h2 className="text-xs font-black border-b-2 border-slate-900 pb-1 mb-2 text-slate-900 uppercase">1. Mediciones Eléctricas y Termográficas</h2>
+                <h2 className="text-xs font-black border-b-2 border-slate-900 pb-1 mb-2 text-slate-900 uppercase">2. Registro de Mediciones Eléctricas y Termografía</h2>
                 <div className="grid grid-cols-3 gap-3 text-[9px]">
-                  <div className="border rounded p-2 bg-slate-50">
-                    <p className="font-bold border-b mb-1 pb-0.5 text-center">VOLTAJES (V)</p>
-                    <p>L1-L2: {measurements.vL1L2} V | L2-L3: {measurements.vL2L3} V</p>
-                    <p>L3-L1: {measurements.vL3L1} V</p>
-                    <p>L1-N: {measurements.vL1N} V | L2-N: {measurements.vL2N} V | L3-N: {measurements.vL3N} V</p>
-                    <p>N-PE: {measurements.vNPE} V</p>
-                  </div>
-                  <div className="border rounded p-2 bg-slate-50">
-                    <p className="font-bold border-b mb-1 pb-0.5 text-center">CORRIENTES (A)</p>
-                    <p>Fase L1: {measurements.iL1} A</p>
-                    <p>Fase L2: {measurements.iL2} A</p>
-                    <p>Fase L3: {measurements.iL3} A</p>
-                    <p>Neutro (N): {measurements.iN} A</p>
-                  </div>
-                  <div className="border rounded p-2 bg-slate-50">
-                    <p className="font-bold border-b mb-1 pb-0.5 text-center">TERMOGRAFÍA (°C)</p>
-                    <p className="font-bold text-red-700">Temp. Máx. Registrada: {measurements.tempMax} °C</p>
-                    <p>Temp. Ambiente: {measurements.ambientTemp} °C</p>
-                  </div>
+                  {checklist.filter(item => item.id >= 12 && item.id <= 39).map(item => (
+                    <div key={item.id} className="border rounded p-2 bg-slate-50">
+                      <p className="font-bold border-b mb-1 pb-0.5 text-[8px] uppercase">{item.id}. {item.description.split('[')[0].trim()}</p>
+                      <p>Valor: <span className="font-mono font-bold">{item.comment || 'S/N'}</span> | Estado: <span className="font-bold">{item.status || '-'}</span></p>
+                    </div>
+                  ))}
                 </div>
               </div>
 
-              {/* Matriz de Checklist MP (87 Ítems) */}
+              {/* Matriz de Checklist MP (Items 40-87) */}
               <div className="mb-6">
-                <h2 className="text-xs font-black border-b-2 border-slate-900 pb-1 mb-2 text-slate-900 uppercase">2. Matriz Completa de Inspección MP (87 Puntos)</h2>
+                <h2 className="text-xs font-black border-b-2 border-slate-900 pb-1 mb-2 text-slate-900 uppercase">3. Pauta de Inspección (Items 40-87)</h2>
                 <table className="w-full text-[9px] border-collapse border border-slate-300">
                   <thead>
                     <tr className="bg-slate-900 text-white">
@@ -827,7 +660,7 @@ export default function App() {
                     </tr>
                   </thead>
                   <tbody>
-                    {checklist.map((item) => (
+                    {checklist.filter(item => item.id >= 40 && item.id <= 87).map((item) => (
                       <tr key={item.id} className="break-inside-avoid odd:bg-slate-50">
                         <td className="p-1 border border-slate-300 text-center font-mono font-bold">{item.id}</td>
                         <td className="p-1 border border-slate-300">
@@ -835,13 +668,12 @@ export default function App() {
                           <span className="font-medium text-[8.5px]">{item.description}</span>
                         </td>
                         <td className="p-1 border border-slate-300 text-center font-black">
-                          {item.status === 'OK' && <span className="text-green-700">OK</span>}
-                          {item.status === 'OBS' && <span className="text-amber-600">OBS</span>}
-                          {item.status === 'CRIT' && <span className="text-red-600">CRIT</span>}
+                          {item.status === 'SI' && <span className="text-green-700">SI</span>}
+                          {item.status === 'NO' && <span className="text-red-600">NO</span>}
                           {item.status === 'NA' && <span className="text-slate-400">N/A</span>}
                           {item.status === null && <span className="text-slate-300">-</span>}
                         </td>
-                        <td className="p-1 border border-slate-300 text-slate-700 italic text-[8px]">{item.comment || 'Conforme'}</td>
+                        <td className="p-1 border border-slate-300 text-slate-700 italic text-[8px]">{item.comment || '-'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -894,7 +726,7 @@ export default function App() {
                     <div className="w-40 border-b border-slate-900"></div>
                   </div>
                   <p className="font-black text-xs uppercase">Técnico Inspector</p>
-                  <p className="text-[9px] text-slate-600">{projectData.technician || 'Nombre Inspector'}</p>
+                  <p className="text-[9px] text-slate-600">{checklist.find(i => i.id === 11)?.comment || 'Nombre Inspector'}</p>
                 </div>
 
                 <div className="flex-1 text-center">
@@ -902,7 +734,7 @@ export default function App() {
                     <div className="w-40 border-b border-slate-900"></div>
                   </div>
                   <p className="font-black text-xs uppercase">Supervisor Eléctrico / Cliente</p>
-                  <p className="text-[9px] text-slate-600">{projectData.supervisor || 'Nombre Supervisor'}</p>
+                  <p className="text-[9px] text-slate-600">{checklist.find(i => i.id === 11)?.comment || 'Nombre Supervisor'}</p>
                 </div>
               </div>
 

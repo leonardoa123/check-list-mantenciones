@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "MP Tableros Eléctricos - 87 Puntos",
-  description: "Base de Datos y Reportes Preventivos de Mantenimiento de Tableros Eléctricos",
+  title: "Check List de Mantenimiento Preventivo",
+  description: "Reportes Automáticos de Mantenimiento de Tableros Eléctricos",
 };
 
 export default function RootLayout({
